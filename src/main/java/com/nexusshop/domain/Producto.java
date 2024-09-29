@@ -1,21 +1,20 @@
 package com.nexusshop.domain;
 
 /**
- * Abstract base class representing a generic product in the inventory.
- * Demonstrates OOP principles: Abstraction and Encapsulation.
- * 
- * This class defines the common attributes and behaviors of all products,
- * enforcing subclasses to implement specific descriptions.
+ * Simple POJO class representing a product in the inventory.
+ * Used for JDBC persistence.
  * 
  * @author Nexus-Shop Team
- * @version 2.0
- * @since 2024-09-22
+ * @version 3.0
+ * @since 2024-09-29
  */
-public abstract class Producto {
+public class Producto {
     
     // Private attributes (Encapsulation)
+    private int id;
     private String nombre;
     private double precio;
+    private int stock;
     
     /**
      * Default constructor.
@@ -24,14 +23,49 @@ public abstract class Producto {
     }
     
     /**
-     * Parameterized constructor.
+     * Parameterized constructor without ID (for new products).
      * 
      * @param nombre Product name
      * @param precio Product price
+     * @param stock Product stock
      */
-    public Producto(String nombre, double precio) {
+    public Producto(String nombre, double precio, int stock) {
         this.nombre = nombre;
         this.precio = precio;
+        this.stock = stock;
+    }
+    
+    /**
+     * Full constructor with ID (for existing products from DB).
+     * 
+     * @param id Product ID
+     * @param nombre Product name
+     * @param precio Product price
+     * @param stock Product stock
+     */
+    public Producto(int id, String nombre, double precio, int stock) {
+        this.id = id;
+        this.nombre = nombre;
+        this.precio = precio;
+        this.stock = stock;
+    }
+    
+    /**
+     * Gets the product ID.
+     * 
+     * @return Product ID
+     */
+    public int getId() {
+        return id;
+    }
+    
+    /**
+     * Sets the product ID.
+     * 
+     * @param id Product ID
+     */
+    public void setId(int id) {
+        this.id = id;
     }
     
     /**
@@ -71,12 +105,22 @@ public abstract class Producto {
     }
     
     /**
-     * Abstract method to get product description.
-     * Each subclass must implement this method (Polymorphism).
+     * Gets the product stock.
      * 
-     * @return Product description
+     * @return Product stock
      */
-    public abstract String getDescripcion();
+    public int getStock() {
+        return stock;
+    }
+    
+    /**
+     * Sets the product stock.
+     * 
+     * @param stock Product stock
+     */
+    public void setStock(int stock) {
+        this.stock = stock;
+    }
     
     /**
      * Returns a string representation of the product.
@@ -85,6 +129,7 @@ public abstract class Producto {
      */
     @Override
     public String toString() {
-        return String.format("%s - $%.2f", nombre, precio);
+        return String.format("Producto[id=%d, nombre=%s, precio=%.2f, stock=%d]", 
+                           id, nombre, precio, stock);
     }
 }
