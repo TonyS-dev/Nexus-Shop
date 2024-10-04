@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: nexusshop-mysql-us3
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: nexusshop
+      MYSQL_USER: nexusshop
+      MYSQL_PASSWORD: nexusshop123
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./src/resources/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "nexusshop", "-pnexusshop123"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - nexusshop-network
+
+  # Nexus-Shop Application (US3)
+  app:
+    build: .
+    container_name: nexusshop-app-us3
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      - DISPLAY=${DISPLAY}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    networks:
+      - nexusshop-network
+    stdin_open: true
+    tty: true
+
+volumes:
+  mysql_data:
+
+networks:
+  nexusshop-network:
+    driver: bridge
