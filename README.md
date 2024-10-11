@@ -110,12 +110,40 @@ main (production-ready code)
 
 ## 🚀 Getting Started
 
+### Quick Start with Docker (Recommended for US3 and US4)
+
+The easiest way to test User Stories 3 and 4 is with Docker:
+
+```bash
+# For US3
+git checkout feat/User-Story-3-Mini-shop-with-JDBC
+xhost +local:docker  # Allow GUI
+docker-compose up --build
+
+# For US4
+git checkout feat/User-Story-4-Layered-Architecture-and-Custom-Exceptions
+xhost +local:docker  # Allow GUI
+docker-compose up --build
+```
+
+**Docker benefits:**
+- ✅ No MySQL installation required
+- ✅ No JDBC driver download required
+- ✅ Auto-configured database
+- ✅ One command to start everything
+- ✅ Data persists between runs
+
+See [DOCKER_README.md](DOCKER_README.md) for detailed instructions.
+
+### Manual Setup (Alternative)
+
 ### Prerequisites
 
 - Java Development Kit (JDK) 8 or higher
-- MySQL or PostgreSQL database server
+- MySQL or PostgreSQL database server (for US3/US4)
 - Git
 - IDE (IntelliJ IDEA, Eclipse, or VS Code)
+- MySQL Connector/J (for US3/US4)
 
 ### Installation
 
@@ -125,30 +153,96 @@ git clone https://github.com/yourusername/Nexus-Shop.git
 cd Nexus-Shop
 ```
 
-2. **Configure database connection:**
-   
-   Edit `src/resources/db.properties`:
-```properties
-db.url=jdbc:mysql://localhost:3306/nexusshop
-db.user=your_username
-db.password=your_password
-db.driver=com.mysql.cj.jdbc.Driver
-```
-
-3. **Create database schema:**
+2. **For US1 and US2 (no database required):**
 ```bash
-mysql -u your_username -p < src/resources/schema.sql
-```
+# Use the interactive test script
+./test-user-stories.sh
 
-4. **Compile the project:**
-```bash
-javac -d bin -sourcepath src/main/java src/main/java/com/nexusshop/ui/MainApp.java
-```
-
-5. **Run the application:**
-```bash
+# Or manually:
+git checkout feat/User-Story-1-Mini-shop-with-JOptionPane
+javac -d bin src/main/java/com/nexusshop/**/*.java
 java -cp bin com.nexusshop.ui.MainApp
 ```
+
+3. **For US3 and US4 (database required):**
+
+   **Option A: Use Docker (Recommended)**
+   ```bash
+   # See Docker Quick Start above
+   ```
+
+   **Option B: Manual Setup**
+   
+   Download MySQL Connector/J:
+   ```bash
+   # Download from https://dev.mysql.com/downloads/connector/j/
+   # Place the JAR file in project root as mysql-connector-java.jar
+   ```
+
+   Configure database connection:
+   ```bash
+   cp src/resources/db.properties.example src/resources/db.properties
+   # Edit db.properties with your database credentials
+   ```
+
+   Create database schema:
+   ```bash
+   mysql -u your_username -p < src/resources/schema.sql
+   ```
+
+   Use test script:
+   ```bash
+   ./test-user-stories.sh  # Select option 3 or 4, then "Manual"
+   ```
+
+## 🧪 Testing
+
+### Interactive Test Script
+
+The project includes an interactive test script to easily test each user story:
+
+```bash
+chmod +x test-user-stories.sh
+./test-user-stories.sh
+```
+
+The script offers:
+- **User Story 1**: Test basic inventory with arrays and ArrayList
+- **User Story 2**: Test OOP with inheritance and polymorphism
+- **User Story 3**: Test JDBC persistence (Docker or Manual)
+- **User Story 4**: Test layered architecture with custom exceptions (Docker or Manual)
+
+### Testing Each User Story
+
+#### User Story 1 & 2 (No Database)
+```bash
+./test-user-stories.sh
+# Select 1 or 2
+```
+
+#### User Story 3 & 4 (With Database)
+**Docker method (easiest):**
+```bash
+./test-user-stories.sh
+# Select 3 or 4, then option 1 (Docker)
+```
+
+**Manual method:**
+```bash
+./test-user-stories.sh
+# Select 3 or 4, then option 2 (Manual)
+# Ensure MySQL is running and configured
+```
+
+### Test Scenarios for US4
+
+When testing US4, try these scenarios to see custom exception handling:
+
+1. **DatoInvalidoException**: Try adding product with empty name or negative price
+2. **DuplicadoException**: Add a product, then try adding another with same name
+3. **PersistenciaException**: Stop MySQL during operation (if testing manually)
+
+All exceptions show user-friendly messages!
 
 ## 📖 User Stories
 
