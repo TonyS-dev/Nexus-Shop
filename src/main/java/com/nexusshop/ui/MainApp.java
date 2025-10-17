@@ -1,32 +1,31 @@
 package com.nexusshop.ui;
 
-import com.nexusshop.util.InventoryManager;
+import com.nexusshop.domain.Producto;
+import com.nexusshop.domain.Alimento;
+import com.nexusshop.domain.Electrodomestico;
 import javax.swing.JOptionPane;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.text.DecimalFormat;
 
 /**
- * Main application class for Mini-Shop with JOptionPane.
- * Manages inventory using ArrayList (names), Array (prices), and HashMap (stock).
+ * Main application class for Mini-Shop with OOP and JOptionPane.
+ * Manages inventory using ArrayList<Producto> and HashMap for stock.
  * 
- * This application provides a menu-driven interface for:
- * - Adding products
- * - Listing inventory
- * - Purchasing products
- * - Viewing statistics
- * - Searching products
- * - Exiting with purchase summary
+ * This application demonstrates OOP principles:
+ * - Encapsulation: Private attributes with getters/setters
+ * - Inheritance: Alimento and Electrodomestico extend Producto
+ * - Polymorphism: Different implementations of getDescripcion()
+ * - Abstraction: Abstract Producto class
  * 
  * @author Nexus-Shop Team
- * @version 1.0
- * @since 2024-09-15
+ * @version 2.0
+ * @since 2024-09-22
  */
 public class MainApp {
     
-    // Data structures for inventory management
-    private static ArrayList<String> productNames;
-    private static double[] productPrices;
+    // Data structures for inventory management (OOP approach)
+    private static ArrayList<Producto> productos;
     private static HashMap<String, Integer> productStock;
     
     // Session tracking
@@ -34,7 +33,7 @@ public class MainApp {
     private static DecimalFormat currencyFormat = new DecimalFormat("$#,##0.00");
     
     // Menu options constants
-    private static final String MENU_TITLE = "Mini-Shop - Inventory Management";
+    private static final String MENU_TITLE = "Mini-Shop - OOP Inventory Management";
     private static final String[] MENU_OPTIONS = {
         "Add Product",
         "List Inventory",
@@ -44,9 +43,14 @@ public class MainApp {
         "Exit"
     };
     
+    // Product type constants
+    private static final String[] PRODUCT_TYPES = {
+        "Alimento (Food)",
+        "Electrodomestico (Appliance)"
+    };
+    
     /**
      * Main entry point of the application.
-     * Initializes data structures and displays the main menu.
      * 
      * @param args Command line arguments (not used)
      */
@@ -60,17 +64,20 @@ public class MainApp {
      * Initializes the inventory data structures.
      */
     private static void initializeInventory() {
-        productNames = new ArrayList<>();
-        productPrices = new double[10]; // Initial capacity
+        productos = new ArrayList<>();
         productStock = new HashMap<>();
     }
     
     /**
-     * Displays a welcome message to the user.
+     * Displays a welcome message.
      */
     private static void showWelcomeMessage() {
-        String welcomeMsg = "Welcome to Nexus-Shop!\n\n" +
-                          "Manage your inventory with ease.\n" +
+        String welcomeMsg = "Welcome to Nexus-Shop 2.0!\n\n" +
+                          "Now with Object-Oriented Programming:\n" +
+                          "• Encapsulation\n" +
+                          "• Inheritance\n" +
+                          "• Polymorphism\n" +
+                          "• Abstraction\n\n" +
                           "Let's get started!";
         JOptionPane.showMessageDialog(null, welcomeMsg, "Welcome", 
                                      JOptionPane.INFORMATION_MESSAGE);
@@ -78,7 +85,6 @@ public class MainApp {
     
     /**
      * Runs the main menu loop.
-     * Continuously displays the menu until the user chooses to exit.
      */
     private static void runMainMenu() {
         boolean running = true;
@@ -115,9 +121,9 @@ public class MainApp {
     }
     
     /**
-     * Displays the main menu and returns the user's choice.
+     * Displays the main menu.
      * 
-     * @return Index of the selected option, or -1 if canceled
+     * @return Index of the selected option
      */
     private static int showMainMenu() {
         return JOptionPane.showOptionDialog(
@@ -133,11 +139,27 @@ public class MainApp {
     }
     
     /**
-     * TASK 3 - Option 1: Adds a new product to the inventory.
-     * Validates inputs and checks for duplicates.
+     * TASK 3 - Option 1: Adds a new product (polymorphic).
+     * Demonstrates polymorphism by creating different product types.
      */
     private static void addProduct() {
         try {
+            // Select product type (Polymorphism in action)
+            int typeChoice = JOptionPane.showOptionDialog(
+                null,
+                "Select product type:",
+                "Add Product",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                PRODUCT_TYPES,
+                PRODUCT_TYPES[0]
+            );
+            
+            if (typeChoice == -1) {
+                return;
+            }
+            
             // Request product name
             String name = JOptionPane.showInputDialog(null, 
                 "Enter product name:", 
@@ -152,7 +174,7 @@ public class MainApp {
             name = name.trim();
             
             // Check for duplicates
-            if (InventoryManager.existsProducto(productNames, name)) {
+            if (existsProducto(name)) {
                 showError("Product '" + name + "' already exists in inventory.");
                 return;
             }
@@ -193,17 +215,30 @@ public class MainApp {
                 return;
             }
             
+            // Create product instance based on type (Polymorphism)
+            Producto producto;
+            if (typeChoice == 0) {
+                producto = new Alimento(name, price);
+            } else {
+                producto = new Electrodomestico(name, price);
+            }
+            
             // Add product to inventory
-            productPrices = InventoryManager.addProducto(
-                productNames, productPrices, productStock, name, price, stock
-            );
+            productos.add(producto);
+            productStock.put(name, stock);
             
             String successMsg = String.format(
                 "Product added successfully!\n\n" +
                 "Name: %s\n" +
+                "Type: %s\n" +
                 "Price: %s\n" +
-                "Stock: %d units",
-                name, currencyFormat.format(price), stock
+                "Stock: %d units\n\n" +
+                "Description: %s",
+                producto.getNombre(),
+                PRODUCT_TYPES[typeChoice],
+                currencyFormat.format(producto.getPrecio()),
+                stock,
+                producto.getDescripcion() // Polymorphic call
             );
             
             JOptionPane.showMessageDialog(null, successMsg, 
@@ -215,10 +250,10 @@ public class MainApp {
     }
     
     /**
-     * TASK 3 - Option 2: Lists all products in the inventory.
+     * TASK 3 - Option 2: Lists all products with polymorphic description.
      */
     private static void listInventory() {
-        if (productNames.isEmpty()) {
+        if (productos.isEmpty()) {
             JOptionPane.showMessageDialog(null, 
                 "Inventory is empty.\nAdd some products first!", 
                 "Empty Inventory", 
@@ -227,19 +262,22 @@ public class MainApp {
         }
         
         StringBuilder inventory = new StringBuilder();
-        inventory.append("=== INVENTORY ===\n\n");
+        inventory.append("=== INVENTORY (OOP Version) ===\n\n");
         
-        for (int i = 0; i < productNames.size(); i++) {
-            String name = productNames.get(i);
-            double price = productPrices[i];
+        for (int i = 0; i < productos.size(); i++) {
+            Producto producto = productos.get(i);
+            String name = producto.getNombre();
+            double price = producto.getPrecio();
             int stock = productStock.get(name);
+            String type = producto instanceof Alimento ? "Alimento" : "Electrodomestico";
             
-            inventory.append(String.format("%d. %s\n", (i + 1), name));
+            inventory.append(String.format("%d. %s [%s]\n", (i + 1), name, type));
             inventory.append(String.format("   Price: %s\n", currencyFormat.format(price)));
-            inventory.append(String.format("   Stock: %d units\n\n", stock));
+            inventory.append(String.format("   Stock: %d units\n", stock));
+            inventory.append(String.format("   Info: %s\n\n", producto.getDescripcion()));
         }
         
-        inventory.append(String.format("Total products: %d", productNames.size()));
+        inventory.append(String.format("Total products: %d", productos.size()));
         
         JOptionPane.showMessageDialog(null, inventory.toString(), 
             "Inventory List", JOptionPane.INFORMATION_MESSAGE);
@@ -247,10 +285,9 @@ public class MainApp {
     
     /**
      * TASK 3 - Option 3: Processes a product purchase.
-     * Validates stock availability and updates inventory.
      */
     private static void purchaseProduct() {
-        if (productNames.isEmpty()) {
+        if (productos.isEmpty()) {
             showError("Inventory is empty. Cannot make purchases.");
             return;
         }
@@ -267,24 +304,28 @@ public class MainApp {
             }
             
             name = name.trim();
-            int index = InventoryManager.indexOfNombre(productNames, name);
+            Producto producto = findProducto(name);
             
-            if (index == -1) {
+            if (producto == null) {
                 showError("Product '" + name + "' not found in inventory.");
                 return;
             }
             
-            String actualName = productNames.get(index);
+            String actualName = producto.getNombre();
             int availableStock = productStock.get(actualName);
-            double price = productPrices[index];
+            double price = producto.getPrecio();
             
             // Show product details
             String productInfo = String.format(
                 "Product: %s\n" +
+                "Type: %s\n" +
                 "Price: %s\n" +
                 "Available stock: %d units\n\n" +
                 "Enter quantity to purchase:",
-                actualName, currencyFormat.format(price), availableStock
+                actualName,
+                producto instanceof Alimento ? "Alimento" : "Electrodomestico",
+                currencyFormat.format(price),
+                availableStock
             );
             
             String quantityStr = JOptionPane.showInputDialog(null, 
@@ -341,35 +382,46 @@ public class MainApp {
     }
     
     /**
-     * TASK 3 - Option 4: Shows price statistics (cheapest and most expensive products).
+     * TASK 3 - Option 4: Shows price statistics.
      */
     private static void showStatistics() {
-        if (productNames.isEmpty()) {
+        if (productos.isEmpty()) {
             showError("Inventory is empty. No statistics available.");
             return;
         }
         
-        int minIndex = InventoryManager.findMinPrecio(productPrices, productNames.size());
-        int maxIndex = InventoryManager.findMaxPrecio(productPrices, productNames.size());
+        Producto cheapest = productos.get(0);
+        Producto mostExpensive = productos.get(0);
+        
+        for (Producto p : productos) {
+            if (p.getPrecio() < cheapest.getPrecio()) {
+                cheapest = p;
+            }
+            if (p.getPrecio() > mostExpensive.getPrecio()) {
+                mostExpensive = p;
+            }
+        }
         
         String stats = String.format(
             "=== PRICE STATISTICS ===\n\n" +
             "Cheapest Product:\n" +
-            "  • %s\n" +
+            "  • %s [%s]\n" +
             "  • Price: %s\n" +
             "  • Stock: %d units\n\n" +
             "Most Expensive Product:\n" +
-            "  • %s\n" +
+            "  • %s [%s]\n" +
             "  • Price: %s\n" +
             "  • Stock: %d units\n\n" +
             "Price Range: %s",
-            productNames.get(minIndex),
-            currencyFormat.format(productPrices[minIndex]),
-            productStock.get(productNames.get(minIndex)),
-            productNames.get(maxIndex),
-            currencyFormat.format(productPrices[maxIndex]),
-            productStock.get(productNames.get(maxIndex)),
-            currencyFormat.format(productPrices[maxIndex] - productPrices[minIndex])
+            cheapest.getNombre(),
+            cheapest instanceof Alimento ? "Alimento" : "Electrodomestico",
+            currencyFormat.format(cheapest.getPrecio()),
+            productStock.get(cheapest.getNombre()),
+            mostExpensive.getNombre(),
+            mostExpensive instanceof Alimento ? "Alimento" : "Electrodomestico",
+            currencyFormat.format(mostExpensive.getPrecio()),
+            productStock.get(mostExpensive.getNombre()),
+            currencyFormat.format(mostExpensive.getPrecio() - cheapest.getPrecio())
         );
         
         JOptionPane.showMessageDialog(null, stats, 
@@ -377,10 +429,10 @@ public class MainApp {
     }
     
     /**
-     * TASK 3 - Option 5: Searches for products by name (partial match).
+     * TASK 3 - Option 5: Searches for products by name.
      */
     private static void searchProduct() {
-        if (productNames.isEmpty()) {
+        if (productos.isEmpty()) {
             showError("Inventory is empty. Nothing to search.");
             return;
         }
@@ -394,7 +446,7 @@ public class MainApp {
             return;
         }
         
-        ArrayList<Integer> results = InventoryManager.searchByName(productNames, searchTerm.trim());
+        ArrayList<Producto> results = searchByName(searchTerm.trim());
         
         if (results.isEmpty()) {
             showError("No products found matching '" + searchTerm + "'.");
@@ -406,14 +458,16 @@ public class MainApp {
         searchResults.append(String.format("Found %d product(s) matching '%s'\n\n", 
                                           results.size(), searchTerm));
         
-        for (int index : results) {
-            String name = productNames.get(index);
-            double price = productPrices[index];
+        for (Producto p : results) {
+            String name = p.getNombre();
+            double price = p.getPrecio();
             int stock = productStock.get(name);
+            String type = p instanceof Alimento ? "Alimento" : "Electrodomestico";
             
-            searchResults.append(String.format("• %s\n", name));
+            searchResults.append(String.format("• %s [%s]\n", name, type));
             searchResults.append(String.format("  Price: %s\n", currencyFormat.format(price)));
-            searchResults.append(String.format("  Stock: %d units\n\n", stock));
+            searchResults.append(String.format("  Stock: %d units\n", stock));
+            searchResults.append(String.format("  Info: %s\n\n", p.getDescripcion()));
         }
         
         JOptionPane.showMessageDialog(null, searchResults.toString(), 
@@ -421,14 +475,15 @@ public class MainApp {
     }
     
     /**
-     * TASK 3 - Option 6: Shows the final purchase ticket when exiting.
+     * TASK 3 - Option 6: Shows final ticket.
      */
     private static void showFinalTicket() {
         String ticket = String.format(
             "=== FINAL PURCHASE TICKET ===\n\n" +
             "Total purchases in this session:\n" +
             "%s\n\n" +
-            "Thank you for using Nexus-Shop!\n" +
+            "Thank you for using Nexus-Shop 2.0!\n" +
+            "Powered by OOP principles.\n" +
             "Come back soon!",
             currencyFormat.format(totalPurchases)
         );
@@ -438,9 +493,53 @@ public class MainApp {
     }
     
     /**
-     * TASK 4: Displays an error message to the user.
+     * Checks if a product exists by name.
      * 
-     * @param message Error message to display
+     * @param name Product name
+     * @return true if exists, false otherwise
+     */
+    private static boolean existsProducto(String name) {
+        return findProducto(name) != null;
+    }
+    
+    /**
+     * Finds a product by name (case-insensitive).
+     * 
+     * @param name Product name
+     * @return Producto object or null if not found
+     */
+    private static Producto findProducto(String name) {
+        for (Producto p : productos) {
+            if (p.getNombre().equalsIgnoreCase(name)) {
+                return p;
+            }
+        }
+        return null;
+    }
+    
+    /**
+     * Searches for products by partial name match.
+     * 
+     * @param searchTerm Search term
+     * @return ArrayList of matching products
+     */
+    private static ArrayList<Producto> searchByName(String searchTerm) {
+        ArrayList<Producto> results = new ArrayList<>();
+        String lowerSearchTerm = searchTerm.toLowerCase();
+        
+        for (Producto p : productos) {
+            if (p.getNombre().toLowerCase().contains(lowerSearchTerm)) {
+                results.add(p);
+            }
+        }
+        
+        return results;
+    }
+    
+    /**
+     * TASK 4: Displays an error message.
+     * 
+     * @param message Error message
      */
     private static void showError(String message) {
         JOptionPane.showMessageDialog(null, message, 
