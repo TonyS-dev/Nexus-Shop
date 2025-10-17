@@ -1,0 +1,14 @@
+# Database Configuration
+# Configure these properties according to your database setup
+
+# Database URL (MySQL example)
+db.url=jdbc:mysql://localhost:3306/nexusshop?useSSL=false&serverTimezone=UTC
+# For PostgreSQL use: jdbc:postgresql://localhost:5432/nexusshop
+
+# Database credentials
+db.user=root
+db.password=your_password_here
+
+# JDBC Driver class
+db.driver=com.mysql.cj.jdbc.Driver
+# For PostgreSQL use: org.postgresql.Driver
