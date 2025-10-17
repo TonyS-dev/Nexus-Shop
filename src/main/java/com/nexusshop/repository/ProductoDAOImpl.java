@@ -2,6 +2,8 @@ package com.nexusshop.repository;
 
 import com.nexusshop.domain.Producto;
 import com.nexusshop.util.ConnectionFactory;
+import com.nexusshop.exceptions.PersistenciaException;
+import com.nexusshop.exceptions.DuplicadoException;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,8 +13,8 @@ import java.util.List;
  * Uses PreparedStatement for all database operations and try-with-resources.
  * 
  * @author Nexus-Shop Team
- * @version 3.0
- * @since 2024-09-29
+ * @version 4.0
+ * @since 2024-10-06
  */
 public class ProductoDAOImpl implements ProductoDAO {
     
@@ -22,10 +24,11 @@ public class ProductoDAOImpl implements ProductoDAO {
      * 
      * @param producto Product to create
      * @return Created product with generated ID
-     * @throws Exception if creation fails (e.g., duplicate name)
+     * @throws PersistenciaException if database operation fails
+     * @throws DuplicadoException if product with same name already exists
      */
     @Override
-    public Producto crear(Producto producto) throws Exception {
+    public Producto crear(Producto producto) throws PersistenciaException, DuplicadoException {
         String sql = "INSERT INTO productos (nombre, precio, stock) VALUES (?, ?, ?)";
         
         try (Connection conn = ConnectionFactory.getConnection();
@@ -54,9 +57,9 @@ public class ProductoDAOImpl implements ProductoDAO {
             
         } catch (SQLException e) {
             if (e.getMessage().contains("Duplicate entry")) {
-                throw new Exception("Product with name '" + producto.getNombre() + "' already exists.");
+                throw new DuplicadoException("Product with name '" + producto.getNombre() + "' already exists.");
             }
-            throw new Exception("Error creating product: " + e.getMessage(), e);
+            throw new PersistenciaException("Error creating product: " + e.getMessage(), e);
         }
     }
     
@@ -65,10 +68,10 @@ public class ProductoDAOImpl implements ProductoDAO {
      * 
      * @param id Product ID
      * @return Product if found, null otherwise
-     * @throws Exception if search fails
+     * @throws PersistenciaException if database operation fails
      */
     @Override
-    public Producto buscarPorId(int id) throws Exception {
+    public Producto buscarPorId(int id) throws PersistenciaException {
         String sql = "SELECT id, nombre, precio, stock FROM productos WHERE id = ?";
         
         try (Connection conn = ConnectionFactory.getConnection();
@@ -84,7 +87,7 @@ public class ProductoDAOImpl implements ProductoDAO {
             }
             
         } catch (SQLException e) {
-            throw new Exception("Error finding product by ID: " + e.getMessage(), e);
+            throw new PersistenciaException("Error finding product by ID: " + e.getMessage(), e);
         }
     }
     
@@ -92,10 +95,10 @@ public class ProductoDAOImpl implements ProductoDAO {
      * Retrieves all products from the database.
      * 
      * @return List of all products
-     * @throws Exception if retrieval fails
+     * @throws PersistenciaException if database operation fails
      */
     @Override
-    public List<Producto> buscarTodos() throws Exception {
+    public List<Producto> buscarTodos() throws PersistenciaException {
         String sql = "SELECT id, nombre, precio, stock FROM productos ORDER BY nombre";
         List<Producto> productos = new ArrayList<>();
         
@@ -110,7 +113,7 @@ public class ProductoDAOImpl implements ProductoDAO {
             return productos;
             
         } catch (SQLException e) {
-            throw new Exception("Error retrieving all products: " + e.getMessage(), e);
+            throw new PersistenciaException("Error retrieving all products: " + e.getMessage(), e);
         }
     }
     
@@ -119,10 +122,11 @@ public class ProductoDAOImpl implements ProductoDAO {
      * 
      * @param producto Product with updated data (ID must be set)
      * @return true if update was successful
-     * @throws Exception if update fails
+     * @throws PersistenciaException if database operation fails
+     * @throws DuplicadoException if update violates unique constraints
      */
     @Override
-    public boolean actualizar(Producto producto) throws Exception {
+    public boolean actualizar(Producto producto) throws PersistenciaException, DuplicadoException {
         String sql = "UPDATE productos SET nombre = ?, precio = ?, stock = ? WHERE id = ?";
         
         try (Connection conn = ConnectionFactory.getConnection();
@@ -138,9 +142,9 @@ public class ProductoDAOImpl implements ProductoDAO {
             
         } catch (SQLException e) {
             if (e.getMessage().contains("Duplicate entry")) {
-                throw new Exception("Product with name '" + producto.getNombre() + "' already exists.");
+                throw new DuplicadoException("Product with name '" + producto.getNombre() + "' already exists.");
             }
-            throw new Exception("Error updating product: " + e.getMessage(), e);
+            throw new PersistenciaException("Error updating product: " + e.getMessage(), e);
         }
     }
     
@@ -149,10 +153,10 @@ public class ProductoDAOImpl implements ProductoDAO {
      * 
      * @param id Product ID to delete
      * @return true if deletion was successful
-     * @throws Exception if deletion fails
+     * @throws PersistenciaException if database operation fails
      */
     @Override
-    public boolean eliminar(int id) throws Exception {
+    public boolean eliminar(int id) throws PersistenciaException {
         String sql = "DELETE FROM productos WHERE id = ?";
         
         try (Connection conn = ConnectionFactory.getConnection();
@@ -164,7 +168,7 @@ public class ProductoDAOImpl implements ProductoDAO {
             return affectedRows > 0;
             
         } catch (SQLException e) {
-            throw new Exception("Error deleting product: " + e.getMessage(), e);
+            throw new PersistenciaException("Error deleting product: " + e.getMessage(), e);
         }
     }
     
@@ -173,10 +177,10 @@ public class ProductoDAOImpl implements ProductoDAO {
      * 
      * @param nombre Product name or partial name
      * @return List of matching products
-     * @throws Exception if search fails
+     * @throws PersistenciaException if database operation fails
      */
     @Override
-    public List<Producto> buscarPorNombre(String nombre) throws Exception {
+    public List<Producto> buscarPorNombre(String nombre) throws PersistenciaException {
         String sql = "SELECT id, nombre, precio, stock FROM productos WHERE nombre LIKE ? ORDER BY nombre";
         List<Producto> productos = new ArrayList<>();
         
@@ -194,7 +198,7 @@ public class ProductoDAOImpl implements ProductoDAO {
             return productos;
             
         } catch (SQLException e) {
-            throw new Exception("Error searching products by name: " + e.getMessage(), e);
+            throw new PersistenciaException("Error searching products by name: " + e.getMessage(), e);
         }
     }
     
@@ -204,10 +208,10 @@ public class ProductoDAOImpl implements ProductoDAO {
      * @param id Product ID
      * @param nuevoPrecio New price
      * @return true if update was successful
-     * @throws Exception if update fails
+     * @throws PersistenciaException if database operation fails
      */
     @Override
-    public boolean actualizarPrecio(int id, double nuevoPrecio) throws Exception {
+    public boolean actualizarPrecio(int id, double nuevoPrecio) throws PersistenciaException {
         String sql = "UPDATE productos SET precio = ? WHERE id = ?";
         
         try (Connection conn = ConnectionFactory.getConnection();
@@ -220,7 +224,7 @@ public class ProductoDAOImpl implements ProductoDAO {
             return affectedRows > 0;
             
         } catch (SQLException e) {
-            throw new Exception("Error updating product price: " + e.getMessage(), e);
+            throw new PersistenciaException("Error updating product price: " + e.getMessage(), e);
         }
     }
     
@@ -230,10 +234,10 @@ public class ProductoDAOImpl implements ProductoDAO {
      * @param id Product ID
      * @param nuevoStock New stock quantity
      * @return true if update was successful
-     * @throws Exception if update fails
+     * @throws PersistenciaException if database operation fails
      */
     @Override
-    public boolean actualizarStock(int id, int nuevoStock) throws Exception {
+    public boolean actualizarStock(int id, int nuevoStock) throws PersistenciaException {
         String sql = "UPDATE productos SET stock = ? WHERE id = ?";
         
         try (Connection conn = ConnectionFactory.getConnection();
@@ -246,7 +250,7 @@ public class ProductoDAOImpl implements ProductoDAO {
             return affectedRows > 0;
             
         } catch (SQLException e) {
-            throw new Exception("Error updating product stock: " + e.getMessage(), e);
+            throw new PersistenciaException("Error updating product stock: " + e.getMessage(), e);
         }
     }
     
