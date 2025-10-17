@@ -26,9 +26,12 @@ RUN mkdir -p /app/bin && \
     echo "db.password=nexusshop123" >> /app/bin/db.properties && \
     echo "db.driver=com.mysql.cj.jdbc.Driver" >> /app/bin/db.properties
 
-# Compile the application
+# Compile the application with custom exceptions
 RUN javac -d /app/bin -cp .:/mysql-connector-java.jar \
     /app/src/main/java/com/nexusshop/domain/Producto.java \
+    /app/src/main/java/com/nexusshop/exceptions/DatoInvalidoException.java \
+    /app/src/main/java/com/nexusshop/exceptions/DuplicadoException.java \
+    /app/src/main/java/com/nexusshop/exceptions/PersistenciaException.java \
     /app/src/main/java/com/nexusshop/repository/Repositorio.java \
     /app/src/main/java/com/nexusshop/repository/ProductoDAO.java \
     /app/src/main/java/com/nexusshop/repository/ProductoDAOImpl.java \
@@ -46,6 +49,6 @@ CMD ["bash", "-c", "echo 'Waiting for MySQL to be ready...' && \
      echo 'MySQL is ready!' && \
      echo 'Waiting additional 3 seconds for MySQL to fully initialize...' && \
      sleep 3 && \
-     echo 'Starting Nexus-Shop US3 with JDBC...' && \
+     echo 'Starting Nexus-Shop US4 with Layered Architecture and Custom Exceptions...' && \
      echo 'Database connection: mysql:3306/nexusshop' && \
      java -cp /app/bin:/mysql-connector-java.jar com.nexusshop.ui.MainAppJDBC || (echo 'Application exited with error'; tail -f /dev/null)"]
