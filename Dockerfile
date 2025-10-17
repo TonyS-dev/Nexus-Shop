@@ -6,12 +6,12 @@ RUN apt-get update && apt-get install -y \
     libxrender1 \
     libxtst6 \
     libxi6 \
-    mysql-client \
+    default-mysql-client \
     wget \
     && rm -rf /var/lib/apt/lists/*
 
 # Download MySQL Connector/J
-RUN wget https://repo1.maven.org/maven2/mysql/mysql-connector-java/8.0.33/mysql-connector-java-8.0.33.jar -O /mysql-connector-java.jar
+RUN wget https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.0.33/mysql-connector-j-8.0.33.jar -O /mysql-connector-java.jar
 
 # Set working directory
 WORKDIR /app
