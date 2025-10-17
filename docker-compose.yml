@@ -1,10 +1,8 @@
-version: '3.8'
-
 services:
   # MySQL Database
   mysql:
     image: mysql:8.0
-    container_name: nexusshop-mysql-us4
+    container_name: nexusshop-mysql-us3
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
       MYSQL_DATABASE: nexusshop
@@ -23,10 +21,10 @@ services:
     networks:
       - nexusshop-network
 
-  # Nexus-Shop Application (US4 with Custom Exceptions)
+  # Nexus-Shop Application (US3)
   app:
     build: .
-    container_name: nexusshop-app-us4
+    container_name: nexusshop-app-us3
     depends_on:
       mysql:
         condition: service_healthy

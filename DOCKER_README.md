@@ -8,7 +8,7 @@ This guide explains how to run User Story 3 and 4 using Docker, eliminating the 
 - Docker Compose installed
 - X11 server running (for GUI on Linux)
 
-## User Story 4: Run with Docker (Layered Architecture + Custom Exceptions)
+## User Story 3: Run with Docker
 
 ### Step 1: Allow X11 connections (Linux/Mac)
 ```bash
@@ -17,21 +17,21 @@ xhost +local:docker
 
 ### Step 2: Build and run
 ```bash
-# Make sure you're on the US4 branch
-git checkout feat/User-Story-4-Layered-Architecture-and-Custom-Exceptions
+# Make sure you're on the US3 branch
+git checkout feat/User-Story-3-Mini-shop-with-JDBC
 
 # Build and start
 docker-compose up --build
 ```
 
 ### Step 3: Interact with the application
-The JOptionPane dialogs will appear on your screen. 
-
-**Test the enhanced exception handling:**
-- Try adding a product with empty name → See DatoInvalidoException
-- Try negative price → See business rule validation
-- Try duplicate product name → See DuplicadoException
-- All errors show user-friendly messages (no stack traces!)
+The JOptionPane dialogs will appear on your screen. Use them to:
+- Add products
+- List inventory
+- Update prices
+- Update stock
+- Delete products
+- Search products
 
 ### Step 4: Stop the application
 Press `Ctrl+C` in the terminal, then:
@@ -45,11 +45,11 @@ To remove database data:
 docker-compose down -v
 ```
 
-## User Story 3: Run with Docker
+## User Story 4: Run with Docker
 
-### Step 1: Switch to US3 branch
+### Step 1: Switch to US4 branch
 ```bash
-git checkout feat/User-Story-3-Mini-shop-with-JDBC
+git checkout feat/User-Story-4-Layered-Architecture-and-Custom-Exceptions
 ```
 
 ### Step 2: Run
@@ -58,7 +58,7 @@ xhost +local:docker
 docker-compose up --build
 ```
 
-The process is the same as US4, but without the custom exception handling.
+The process is the same as US3, but with enhanced exception handling.
 
 ## Database Access
 
@@ -66,11 +66,7 @@ If you want to check the database directly:
 
 ### Option 1: Using MySQL client in container
 ```bash
-# For US3
 docker exec -it nexusshop-mysql-us3 mysql -u nexusshop -pnexusshop123 nexusshop
-
-# For US4
-docker exec -it nexusshop-mysql-us4 mysql -u nexusshop -pnexusshop123 nexusshop
 ```
 
 ### Option 2: From host (if MySQL client installed)
@@ -91,10 +87,6 @@ DESCRIBE productos;
 
 -- Clear all data (for fresh start)
 DELETE FROM productos;
-
--- Test UNIQUE constraint
-INSERT INTO productos (nombre, precio, stock) VALUES ('Test', 10.00, 5);
-INSERT INTO productos (nombre, precio, stock) VALUES ('Test', 20.00, 10);  -- Will fail
 ```
 
 ## Troubleshooting
@@ -136,12 +128,12 @@ docker-compose up --build
 ## Quick Commands
 
 ```bash
-# Start US4 (Layered Architecture + Exceptions)
-git checkout feat/User-Story-4-Layered-Architecture-and-Custom-Exceptions
+# Start US3
+git checkout feat/User-Story-3-Mini-shop-with-JDBC
 docker-compose up
 
-# Start US3 (JDBC)
-git checkout feat/User-Story-3-Mini-shop-with-JDBC
+# Start US4
+git checkout feat/User-Story-4-Layered-Architecture-and-Custom-Exceptions
 docker-compose up
 
 # Stop
@@ -150,8 +142,8 @@ docker-compose down
 # View logs
 docker-compose logs -f app
 
-# Check database (adjust container name for US3/US4)
-docker exec -it nexusshop-mysql-us4 mysql -u nexusshop -pnexusshop123 nexusshop -e "SELECT * FROM productos;"
+# Check database
+docker exec -it nexusshop-mysql-us3 mysql -u nexusshop -pnexusshop123 nexusshop -e "SELECT * FROM productos;"
 ```
 
 ## What Docker Does
@@ -163,36 +155,11 @@ docker exec -it nexusshop-mysql-us4 mysql -u nexusshop -pnexusshop123 nexusshop 
    - Exposes port 3306
 
 2. **App Container**:
-   - Compiles Java application with all layers
+   - Compiles Java application
    - Downloads MySQL Connector/J automatically
    - Creates db.properties with correct settings
    - Connects to MySQL container
    - Runs MainAppJDBC
-
-## Testing Custom Exceptions (US4)
-
-When running US4, test these scenarios:
-
-### DatoInvalidoException
-1. Try adding product with empty name
-2. Try negative price
-3. Try negative stock
-**Expected**: User-friendly error messages
-
-### DuplicadoException
-1. Add product "Apple"
-2. Try adding "Apple" again
-**Expected**: "Product with name 'Apple' already exists"
-
-### PersistenciaException
-1. Stop MySQL: `docker-compose stop mysql`
-2. Try any operation in the app
-**Expected**: Database connection error (not SQLException details)
-
-### Exception Flow Verification
-- Errors are caught and handled gracefully
-- Application continues running after errors
-- No technical stack traces shown to user
 
 ## Benefits of Docker Approach
 
@@ -203,31 +170,10 @@ When running US4, test these scenarios:
 ✅ Easy cleanup and restart  
 ✅ Database data persists between runs  
 ✅ One command to start everything  
-✅ Same setup works for both US3 and US4  
-
-## Architecture Layers (US4)
-
-When testing US4, remember the architecture:
-
-```
-UI Layer (MainAppJDBC)
-    ↓ catches exceptions
-    ↓ displays friendly messages
-Service Layer (InventarioServiceImpl)
-    ↓ validates business rules
-    ↓ throws DatoInvalidoException
-    ↓ propagates DuplicadoException
-DAO Layer (ProductoDAOImpl)
-    ↓ catches SQLException
-    ↓ throws PersistenciaException
-    ↓ throws DuplicadoException
-Database (MySQL in Docker)
-```
 
 ## Notes
 
 - The application will wait for MySQL to be fully ready before starting
-- Database data persists in a Docker volume
-- Each user story uses its own container names to avoid conflicts
+- Database data persists in a Docker volume named `mysql_data`
+- Each user story (US3 and US4) uses the same Docker setup
 - The container will exit when you close the JOptionPane dialogs
-- US4 includes all exception classes in the compilation
