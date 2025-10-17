@@ -19,13 +19,12 @@ WORKDIR /app
 # Copy source code
 COPY src /app/src
 
-# Create db.properties with Docker MySQL connection
+# Create db.properties with Docker MySQL connection  
 RUN mkdir -p /app/bin && \
-    mkdir -p /app/src/resources && \
-    echo "db.url=jdbc:mysql://mysql:3306/nexusshop?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" > /app/src/resources/db.properties && \
-    echo "db.user=nexusshop" >> /app/src/resources/db.properties && \
-    echo "db.password=nexusshop123" >> /app/src/resources/db.properties && \
-    echo "db.driver=com.mysql.cj.jdbc.Driver" >> /app/src/resources/db.properties
+    echo "db.url=jdbc:mysql://mysql:3306/nexusshop?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" > /app/bin/db.properties && \
+    echo "db.user=nexusshop" >> /app/bin/db.properties && \
+    echo "db.password=nexusshop123" >> /app/bin/db.properties && \
+    echo "db.driver=com.mysql.cj.jdbc.Driver" >> /app/bin/db.properties
 
 # Compile the application
 RUN javac -d /app/bin -cp .:/mysql-connector-java.jar \
@@ -38,9 +37,6 @@ RUN javac -d /app/bin -cp .:/mysql-connector-java.jar \
     /app/src/main/java/com/nexusshop/util/ConnectionFactory.java \
     /app/src/main/java/com/nexusshop/ui/MainAppJDBC.java
 
-# Copy resources to bin
-RUN cp -r /app/src/resources /app/bin/
-
 # Set display for GUI
 ENV DISPLAY=:0
 
@@ -48,5 +44,8 @@ ENV DISPLAY=:0
 CMD ["bash", "-c", "echo 'Waiting for MySQL to be ready...' && \
      until mysql -h mysql -u nexusshop -pnexusshop123 -e 'SELECT 1' >/dev/null 2>&1; do sleep 1; done && \
      echo 'MySQL is ready!' && \
+     echo 'Waiting additional 3 seconds for MySQL to fully initialize...' && \
+     sleep 3 && \
      echo 'Starting Nexus-Shop US3 with JDBC...' && \
-     java -cp /app/bin:/mysql-connector-java.jar com.nexusshop.ui.MainAppJDBC"]
+     echo 'Database connection: mysql:3306/nexusshop' && \
+     java -cp /app/bin:/mysql-connector-java.jar com.nexusshop.ui.MainAppJDBC || (echo 'Application exited with error'; tail -f /dev/null)"]
