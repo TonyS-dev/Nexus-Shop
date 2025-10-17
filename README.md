@@ -332,7 +332,7 @@ This project is for educational purposes.
 
 ## 👥 Authors
 
-- **Development Team** - Initial work
+- **TonyS-dev**
 
 ## 🙏 Acknowledgments
 
