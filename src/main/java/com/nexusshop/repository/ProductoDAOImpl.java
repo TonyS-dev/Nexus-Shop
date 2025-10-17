@@ -1,9 +1,9 @@
 package com.nexusshop.repository;
 
 import com.nexusshop.domain.Producto;
-import com.nexusshop.util.ConnectionFactory;
-import com.nexusshop.exceptions.PersistenciaException;
 import com.nexusshop.exceptions.DuplicadoException;
+import com.nexusshop.exceptions.PersistenciaException;
+import com.nexusshop.util.ConnectionFactory;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;

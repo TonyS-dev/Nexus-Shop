@@ -3,9 +3,9 @@ package com.nexusshop.ui;
 import com.nexusshop.domain.Producto;
 import com.nexusshop.service.InventarioService;
 import com.nexusshop.service.InventarioServiceImpl;
-import javax.swing.JOptionPane;
 import java.text.DecimalFormat;
 import java.util.List;
+import javax.swing.JOptionPane;
 
 /**
  * Main application class for Mini-Shop with JDBC.
@@ -43,12 +43,12 @@ public class MainAppJDBC {
     }
     
     private static void showWelcomeMessage() {
-        String welcomeMsg = "Welcome to Nexus-Shop 3.0!\n\n" +
-                          "Now with JDBC and database persistence:\n" +
-                          "• Interfaces for abstraction\n" +
-                          "• PreparedStatement for security\n" +
-                          "• Try-with-resources\n" +
-                          "• CRUD operations\n\n" +
+        String welcomeMsg = "Welcome to Nexus-Shop 4.0!\n\n" +
+                          "Now with Layered Architecture and Custom Exceptions:\n" +
+                          "• Service Layer for business logic\n" +
+                          "• Repository pattern\n" +
+                          "• Custom exception handling\n" +
+                          "• Full separation of concerns\n\n" +
                           "Let's manage your database!";
         JOptionPane.showMessageDialog(null, welcomeMsg, "Welcome", 
                                      JOptionPane.INFORMATION_MESSAGE);
@@ -396,7 +396,7 @@ public class MainAppJDBC {
             "• Products deleted: %d\n" +
             "• Updates: %d\n\n" +
             "Total operations: %d\n\n" +
-            "Thank you for using Nexus-Shop 3.0!\n" +
+            "Thank you for using Nexus-Shop 4.0!\n" +
             "Data persisted in database.",
             operacionesAlta, operacionesBaja, operacionesActualizacion,
             operacionesAlta + operacionesBaja + operacionesActualizacion
